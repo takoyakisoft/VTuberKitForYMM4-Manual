@@ -31,11 +31,25 @@ jobs:
           const path = require('node:path');
 
           const version = process.env.VERSION ?? '';
-          if (!/^\d+\.\d+\.\d+$/.test(version)) {
+          const match = /^(\d+)\.\d+\.\d+$/.exec(version);
+          if (match === null) {
             throw new Error(`Invalid plugin version: ${version}`);
           }
 
-          const outputPath = path.join('public', 'update', 'latest.json');
+          // V1 and V2 are installed side by side, so each line announces only
+          // its own releases. Shipped V1 builds read update/latest.json, so the
+          // 1.x line keeps that file; V2 builds read update/v2/latest.json.
+          const channelFiles = {
+            '1': 'latest.json',
+            '2': path.join('v2', 'latest.json'),
+          };
+          const channelFile = channelFiles[match[1]];
+          if (channelFile === undefined) {
+            throw new Error(`No update channel for plugin version: ${version}`);
+          }
+
+          const outputPath = path.join('public', 'update', channelFile);
+          fs.appendFileSync(process.env.GITHUB_ENV, `METADATA_PATH=${outputPath}\n`, 'utf8');
           fs.mkdirSync(path.dirname(outputPath), { recursive: true });
           fs.writeFileSync(
             outputPath,
@@ -53,7 +67,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/update/latest.json
+          git add "$METADATA_PATH"
 
           if git diff --cached --quiet; then
             echo "Plugin version metadata is already current."

@@ -1,49 +1,33 @@
-# Starlight Starter Kit: Basics
+# VTuberKitForYMM4 Manual
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+The user manual and update metadata for VTuberKitForYMM4, built with
+[Astro Starlight](https://starlight.astro.build) and published to
+<https://vtuberkitforymm4.takoyakisoft.com> by Cloudflare Pages on every push to `main`.
 
-```
-pnpm create astro@latest -- --template starlight
-```
+## Pages
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Pages live in `src/content/docs/`; images live in `public/images/`.
 
-## 🚀 Project Structure
+| Command        | Action                                       |
+| :------------- | :------------------------------------------- |
+| `pnpm install` | Install dependencies                         |
+| `pnpm dev`     | Start the local dev server at `localhost:4321` |
+| `pnpm build`   | Build the site to `./dist/`                  |
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
+## Update metadata
 
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   └── docs/
-│   └── content.config.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
-```
+The plugins check for updates at startup by reading a small JSON document:
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+| Plugin line | File                          | URL                       |
+| :---------- | :---------------------------- | :------------------------ |
+| V1 (1.x)    | `public/update/latest.json`   | `/update/latest.json`     |
+| V2 (2.x)    | `public/update/v2/latest.json` | `/update/v2/latest.json` |
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
+V1 and V2 install side by side, so each file announces only its own line's releases.
+Both point to the same BOOTH page. Shipped V1 builds read `/update/latest.json`, so that
+path must stay the V1 file.
 
-Static assets, like favicons, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+Do not edit these files by hand. A version tag in the plugin repository sends the
+version to `.github/workflows/publish-plugin-version.yml`, which picks the file from the
+major version, rewrites it and pushes to `main`. A version with any other major version
+fails the workflow. `public/_headers` serves both files uncached.
